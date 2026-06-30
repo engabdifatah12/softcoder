@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Hiiran Hospital Management System - Efficient Healthcare Management for Better Patient Care">
+  <title>Hiiran Hospital Management System</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            hospital: {
+              blue: '#0066cc',
+              'blue-dark': '#004d99',
+              green: '#00b894',
+              'green-dark': '#009975',
+              gray: '#f8f9fa',
+              'gray-dark': '#e9ecef',
+            }
+          },
+          fontFamily: {
+            sans: ['Segoe UI', 'Tahoma', 'Geneva', 'Verdana', 'sans-serif'],
+          },
+          animation: {
+            'fade-in': 'fadeIn 0.5s ease-out',
+            'slide-up': 'slideUp 0.5s ease-out',
+            'slide-in': 'slideIn 0.3s ease-out',
+            'pulse-soft': 'pulseSoft 2s infinite',
+          },
+          keyframes: {
+            fadeIn: { '0%': { opacity: '0' }, '100%': { opacity: '1' } },
+            slideUp: { '0%': { opacity: '0', transform: 'translateY(20px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } },
+            slideIn: { '0%': { transform: 'translateX(-100%)' }, '100%': { transform: 'translateX(0)' } },
+            pulseSoft: { '0%, 100%': { opacity: '1' }, '50%': { opacity: '0.7' } },
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-hospital-gray dark:bg-gray-900 text-gray-800 dark:text-gray-100 font-sans transition-colors duration-300">
+
+  <!-- Notification Toast Container -->
+  <div id="toast-container" class="fixed top-20 right-4 z-[9999] flex flex-col gap-2"></div>
+
+  <!-- Sidebar Overlay (Mobile) -->
+  <div id="sidebar-overlay" class="fixed inset-0 bg-black/50 z-40 hidden lg:hidden backdrop-blur-sm"></div>
+
+  <!-- Sidebar -->
+  <aside id="sidebar" class="sidebar fixed top-0 left-0 h-full w-72 z-50 transform -translate-x-full lg:translate-x-0 transition-transform duration-300">
+    <div class="flex flex-col h-full">
+      <!-- Logo -->
+      <div class="p-6 border-b border-white/10">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center backdrop-blur-sm">
+            <i class="fas fa-hospital text-2xl text-white"></i>
+          </div>
+          <div>
+            <h1 class="text-white font-bold text-lg leading-tight">Hiiran Hospital</h1>
+            <p class="text-white/70 text-xs">Management System</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation -->
+      <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+        <a href="#" data-section="dashboard" class="nav-link active">
+          <i class="fas fa-th-large"></i><span>Dashboard</span>
+        </a>
+        <a href="#" data-section="patients" class="nav-link">
+          <i class="fas fa-user-injured"></i><span>Patients</span>
+        </a>
+        <a href="#" data-section="doctors" class="nav-link">
+          <i class="fas fa-user-md"></i><span>Doctors</span>
+        </a>
+        <a href="#" data-section="nurses" class="nav-link">
+          <i class="fas fa-user-nurse"></i><span>Nurses</span>
+        </a>
+        <a href="#" data-section="appointments" class="nav-link">
+          <i class="fas fa-calendar-check"></i><span>Appointments</span>
+        </a>
+        <a href="#" data-section="departments" class="nav-link">
+          <i class="fas fa-building"></i><span>Departments</span>
+        </a>
+        <a href="#" data-section="pharmacy" class="nav-link">
+          <i class="fas fa-pills"></i><span>Pharmacy</span>
+        </a>
+        <a href="#" data-section="laboratory" class="nav-link">
+          <i class="fas fa-flask"></i><span>Laboratory</span>
+        </a>
+        <a href="#" data-section="billing" class="nav-link">
+          <i class="fas fa-file-invoice-dollar"></i><span>Billing</span>
+        </a>
+        <a href="#" data-section="ambulance" class="nav-link">
+          <i class="fas fa-ambulance"></i><span>Ambulance</span>
+        </a>
+        <a href="#" data-section="emergency" class="nav-link">
+          <i class="fas fa-heart-pulse"></i><span>Emergency</span>
+        </a>
+        <a href="#" data-section="reports" class="nav-link">
+          <i class="fas fa-chart-bar"></i><span>Reports</span>
+        </a>
+        <a href="#" data-section="settings" class="nav-link">
+          <i class="fas fa-cog"></i><span>Settings</span>
+        </a>
+        <a href="#" data-section="contact" class="nav-link">
+          <i class="fas fa-envelope"></i><span>Contact</span>
+        </a>
+        <a href="#" id="logout-btn" class="nav-link text-red-300 hover:!bg-red-500/20 mt-4">
+          <i class="fas fa-sign-out-alt"></i><span>Logout</span>
+        </a>
+      </nav>
+
+      <!-- Sidebar Footer -->
+      <div class="p-4 border-t border-white/10">
+        <div class="glass-card-dark p-3 rounded-xl">
+          <p class="text-white/80 text-xs">Beledweyne, Somalia</p>
+          <p class="text-white/60 text-xs mt-1">v1.0 Production Ready</p>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="lg:ml-72 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="sticky top-0 z-30 glass-header border-b border-gray-200/50 dark:border-gray-700/50">
+      <div class="flex items-center justify-between px-4 lg:px-6 py-3">
+        <!-- Left: Menu + Search -->
+        <div class="flex items-center gap-4 flex-1">
+          <button id="sidebar-toggle" class="lg:hidden p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" aria-label="Toggle sidebar">
+            <i class="fas fa-bars text-xl text-hospital-blue"></i>
+          </button>
+          <div class="hidden sm:flex items-center gap-2 flex-1 max-w-md">
+            <div class="relative w-full">
+              <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+              <input type="search" id="global-search" placeholder="Search patients, doctors, appointments..."
+                class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-600 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-hospital-blue/50 transition-all text-sm">
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Actions -->
+        <div class="flex items-center gap-2 sm:gap-4">
+          <!-- Dark Mode Toggle -->
+          <button id="theme-toggle" class="p-2.5 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" aria-label="Toggle dark mode">
+            <i class="fas fa-moon text-lg text-gray-600 dark:text-yellow-400" id="theme-icon"></i>
+          </button>
+
+          <!-- Notifications -->
+          <div class="relative">
+            <button id="notif-btn" class="p-2.5 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors relative" aria-label="Notifications">
+              <i class="fas fa-bell text-lg text-gray-600 dark:text-gray-300"></i>
+              <span class="absolute top-1 right-1 w-4 h-4 bg-red-500 text-white text-[10px] rounded-full flex items-center justify-center font-bold">3</span>
+            </button>
+            <div id="notif-dropdown" class="dropdown-menu hidden">
+              <div class="p-3 border-b dark:border-gray-700 font-semibold text-sm">Notifications</div>
+              <div class="max-h-64 overflow-y-auto">
+                <a href="#" class="dropdown-item"><i class="fas fa-user-plus text-hospital-green"></i> New patient registered</a>
+                <a href="#" class="dropdown-item"><i class="fas fa-calendar text-hospital-blue"></i> Appointment reminder</a>
+                <a href="#" class="dropdown-item"><i class="fas fa-exclamation-triangle text-red-500"></i> Emergency case alert</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Messages -->
+          <div class="relative">
+            <button id="msg-btn" class="p-2.5 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors relative" aria-label="Messages">
+              <i class="fas fa-envelope text-lg text-gray-600 dark:text-gray-300"></i>
+              <span class="absolute top-1 right-1 w-4 h-4 bg-hospital-green text-white text-[10px] rounded-full flex items-center justify-center font-bold">2</span>
+            </button>
+            <div id="msg-dropdown" class="dropdown-menu hidden">
+              <div class="p-3 border-b dark:border-gray-700 font-semibold text-sm">Messages</div>
+              <div class="max-h-64 overflow-y-auto">
+                <a href="#" class="dropdown-item"><i class="fas fa-user-md text-hospital-blue"></i> Dr. Ahmed Hassan</a>
+                <a href="#" class="dropdown-item"><i class="fas fa-user-nurse text-hospital-green"></i> Nurse Fatima Ali</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- User Profile -->
+          <div class="relative">
+            <button id="profile-btn" class="flex items-center gap-2 p-1.5 pr-3 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+              <img src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=80&h=80&fit=crop&crop=face" alt="Admin" class="w-9 h-9 rounded-full object-cover ring-2 ring-hospital-blue/30">
+              <div class="hidden md:block text-left">
+                <p class="text-sm font-semibold leading-tight">Admin User</p>
+                <p class="text-xs text-gray-500 dark:text-gray-400">Administrator</p>
+              </div>
+              <i class="fas fa-chevron-down text-xs text-gray-400 hidden md:block"></i>
+            </button>
+            <div id="profile-dropdown" class="dropdown-menu hidden right-0">
+              <a href="#" class="dropdown-item"><i class="fas fa-user"></i> My Profile</a>
+              <a href="#" data-section="settings" class="dropdown-item"><i class="fas fa-cog"></i> Settings</a>
+              <hr class="dark:border-gray-700">
+              <a href="#" id="profile-logout" class="dropdown-item text-red-500"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Page Content -->
+    <main class="flex-1 p-4 lg:p-6">
+
+      <!-- ========== DASHBOARD SECTION ========== -->
+      <section id="section-dashboard" class="section active animate-fade-in">
+
+        <!-- Hero Section -->
+        <div class="hero-section relative rounded-2xl overflow-hidden mb-8 shadow-2xl">
+          <div class="absolute inset-0 bg-gradient-to-r from-hospital-blue/90 via-hospital-blue/70 to-hospital-green/80 z-10"></div>
+          <img src="https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=1600&h=500&fit=crop" alt="Hiiran Hospital" class="absolute inset-0 w-full h-full object-cover">
+          <div class="relative z-20 p-8 md:p-12 lg:p-16">
+            <div class="max-w-2xl">
+              <span class="inline-block px-4 py-1.5 bg-white/20 backdrop-blur-sm rounded-full text-white text-sm mb-4">
+                <i class="fas fa-hospital mr-2"></i>Trusted Healthcare Since 2010
+              </span>
+              <h2 class="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-4 leading-tight">
+                Welcome to Hiiran Hospital Management System
+              </h2>
+              <p class="text-white/90 text-lg md:text-xl mb-8">
+                Efficient Healthcare Management for Better Patient Care
+              </p>
+              <div class="flex flex-wrap gap-4">
+                <button onclick="openModal('appointment-modal')" class="btn-primary">
+                  <i class="fas fa-calendar-plus mr-2"></i>Book Appointment
+                </button>
+                <button onclick="navigateTo('departments')" class="btn-secondary">
+                  <i class="fas fa-info-circle mr-2"></i>Learn More
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6 mb-8">
+          <div class="stat-card stat-blue">
+            <div class="stat-icon"><i class="fas fa-user-injured"></i></div>
+            <div>
+              <p class="stat-label">Total Patients</p>
+              <p class="stat-value" data-target="2847">0</p>
+              <p class="stat-trend text-green-500"><i class="fas fa-arrow-up"></i> 12% this month</p>
+            </div>
+          </div>
+          <div class="stat-card stat-green">
+            <div class="stat-icon"><i class="fas fa-user-md"></i></div>
+            <div>
+              <p class="stat-label">Total Doctors</p>
+              <p class="stat-value" data-target="156">0</p>
+              <p class="stat-trend text-green-500"><i class="fas fa-arrow-up"></i> 3 new</p>
+            </div>
+          </div>
+          <div class="stat-card stat-teal">
+            <div class="stat-icon"><i class="fas fa-user-nurse"></i></div>
+            <div>
+              <p class="stat-label">Total Nurses</p>
+              <p class="stat-value" data-target="342">0</p>
+              <p class="stat-trend text-green-500"><i class="fas fa-arrow-up"></i> 8% growth</p>
+            </div>
+          </div>
+          <div class="stat-card stat-purple">
+            <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+            <div>
+              <p class="stat-label">Today's Appointments</p>
+              <p class="stat-value" data-target="48">0</p>
+              <p class="stat-trend text-blue-500"><i class="fas fa-clock"></i> 12 pending</p>
+            </div>
+          </div>
+          <div class="stat-card stat-orange">
+            <div class="stat-icon"><i class="fas fa-bed"></i></div>
+            <div>
+              <p class="stat-label">Available Beds</p>
+              <p class="stat-value" data-target="87">0</p>
+              <p class="stat-trend text-gray-500">of 250 total</p>
+            </div>
+          </div>
+          <div class="stat-card stat-red">
+            <div class="stat-icon"><i class="fas fa-heart-pulse"></i></div>
+            <div>
+              <p class="stat-label">Emergency Cases</p>
+              <p class="stat-value" data-target="7">0</p>
+              <p class="stat-trend text-red-500"><i class="fas fa-exclamation-circle"></i> 2 critical</p>
+            </div>
+          </div>
+          <div class="stat-card stat-indigo">
+            <div class="stat-icon"><i class="fas fa-dollar-sign"></i></div>
+            <div>
+              <p class="stat-label">Revenue</p>
+              <p class="stat-value" data-target="485000" data-prefix="$" data-suffix="">0</p>
+              <p class="stat-trend text-green-500"><i class="fas fa-arrow-up"></i> 18% increase</p>
+            </div>
+          </div>
+          <div class="stat-card stat-cyan">
+            <div class="stat-icon"><i class="fas fa-pills"></i></div>
+            <div>
+              <p class="stat-label">Pharmacy Sales</p>
+              <p class="stat-value" data-target="12450" data-prefix="$">0</p>
+              <p class="stat-trend text-green-500"><i class="fas fa-arrow-up"></i> Today</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+          <div class="glass-card p-6 lg:col-span-2">
+            <h3 class="section-title mb-4"><i class="fas fa-chart-line text-hospital-blue"></i> Patient Admissions Trend</h3>
+            <div class="chart-container"><canvas id="lineChart"></canvas></div>
+          </div>
+          <div class="glass-card p-6">
+            <h3 class="section-title mb-4"><i class="fas fa-chart-pie text-hospital-green"></i> Patient Demographics</h3>
+            <div class="chart-container"><canvas id="pieChart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+          <div class="glass-card p-6">
+            <h3 class="section-title mb-4"><i class="fas fa-chart-bar text-hospital-blue"></i> Department Performance</h3>
+            <div class="chart-container"><canvas id="barChart"></canvas></div>
+          </div>
+          <div class="glass-card p-6">
+            <h3 class="section-title mb-4"><i class="fas fa-clock text-hospital-green"></i> Recent Activities</h3>
+            <div class="overflow-x-auto">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Activity</th>
+                    <th>User</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="activities-table">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== PATIENTS SECTION ========== -->
+      <section id="section-patients" class="section hidden">
+        <div class="section-header">
+          <div>
+            <h2 class="page-title"><i class="fas fa-user-injured text-hospital-blue"></i> Patient Management</h2>
+            <p class="page-subtitle">Manage patient records, medical history, and assignments</p>
+          </div>
+          <button onclick="openModal('patient-modal')" class="btn-primary"><i class="fas fa-plus mr-2"></i>Add Patient</button>
+        </div>
+
+        <div class="glass-card p-6 mb-6">
+          <div class="flex flex-col sm:flex-row gap-4 mb-6">
+            <div class="relative flex-1">
+              <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+              <input type="search" id="patient-search" placeholder="Search patients by name, ID, or disease..." class="form-input pl-10">
+            </div>
+            <select id="patient-gender-filter" class="form-select w-full sm:w-48">
+              <option value="">All Genders</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+            </select>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Patient ID</th>
+                  <th>Full Name</th>
+                  <th>Gender</th>
+                  <th>Age</th>
+                  <th>Phone</th>
+                  <th>Address</th>
+                  <th>Disease</th>
+                  <th>Doctor Assigned</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="patients-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== DOCTORS SECTION ========== -->
+      <section id="section-doctors" class="section hidden">
+        <div class="section-header">
+          <div>
+            <h2 class="page-title"><i class="fas fa-user-md text-hospital-blue"></i> Doctors Management</h2>
+            <p class="page-subtitle">View and manage doctor profiles and availability</p>
+          </div>
+          <button onclick="openModal('doctor-modal')" class="btn-primary"><i class="fas fa-plus mr-2"></i>Add Doctor</button>
+        </div>
+
+        <div class="mb-6">
+          <div class="relative max-w-md">
+            <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+            <input type="search" id="doctor-search" placeholder="Search doctors..." class="form-input pl-10">
+          </div>
+        </div>
+
+        <div id="doctors-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6"></div>
+      </section>
+
+      <!-- ========== NURSES SECTION ========== -->
+      <section id="section-nurses" class="section hidden">
+        <div class="section-header">
+          <div>
+            <h2 class="page-title"><i class="fas fa-user-nurse text-hospital-green"></i> Nurses Management</h2>
+            <p class="page-subtitle">Manage nursing staff and departments</p>
+          </div>
+          <button onclick="openModal('nurse-modal')" class="btn-primary"><i class="fas fa-plus mr-2"></i>Add Nurse</button>
+        </div>
+
+        <div class="mb-6">
+          <div class="relative max-w-md">
+            <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+            <input type="search" id="nurse-search" placeholder="Search nurses..." class="form-input pl-10">
+          </div>
+        </div>
+
+        <div id="nurses-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6"></div>
+      </section>
+
+      <!-- ========== APPOINTMENTS SECTION ========== -->
+      <section id="section-appointments" class="section hidden">
+        <div class="section-header">
+          <div>
+            <h2 class="page-title"><i class="fas fa-calendar-check text-hospital-blue"></i> Appointments</h2>
+            <p class="page-subtitle">Book, view, and manage patient appointments</p>
+          </div>
+          <button onclick="openModal('appointment-modal')" class="btn-primary"><i class="fas fa-plus mr-2"></i>Book Appointment</button>
+        </div>
+
+        <!-- Status Tabs -->
+        <div class="flex flex-wrap gap-2 mb-6">
+          <button class="filter-tab active" data-filter="all">All</button>
+          <button class="filter-tab" data-filter="Pending">Pending</button>
+          <button class="filter-tab" data-filter="Approved">Approved</button>
+          <button class="filter-tab" data-filter="Completed">Completed</button>
+          <button class="filter-tab" data-filter="Cancelled">Cancelled</button>
+        </div>
+
+        <!-- Calendar Preview -->
+        <div class="glass-card p-6 mb-6">
+          <h3 class="section-title mb-4"><i class="fas fa-calendar-alt"></i> Appointment Calendar</h3>
+          <div id="appointment-calendar" class="grid grid-cols-7 gap-2 text-center text-sm"></div>
+        </div>
+
+        <div class="glass-card p-6">
+          <div class="overflow-x-auto">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Patient</th>
+                  <th>Doctor</th>
+                  <th>Date</th>
+                  <th>Time</th>
+                  <th>Department</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="appointments-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== DEPARTMENTS SECTION ========== -->
+      <section id="section-departments" class="section hidden">
+        <div class="section-header">
+          <div>
+            <h2 class="page-title"><i class="fas fa-building text-hospital-blue"></i> Departments</h2>
+            <p class="page-subtitle">Explore our specialized medical departments</p>
+          </div>
+        </div>
+        <div id="departments-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+      </section>
+
+      <!-- ========== PHARMACY SECTION ========== -->
+      <section id="section-pharmacy" class="section hidden">
+        <div class="section-header">
+          <div>
+            <h2 class="page-title"><i class="fas fa-pills text-hospital-green"></i> Pharmacy Management</h2>
+            <p class="page-subtitle">Medicine inventory, stock, and sales tracking</p>
+          </div>
+          <button onclick="openModal('medicine-modal')" class="btn-primary"><i class="fas fa-plus mr-2"></i>Add Medicine</button>
+        </div>
+
+        <!-- Pharmacy Stats -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+          <div class="mini-stat-card"><i class="fas fa-capsules text-hospital-blue"></i><div><p class="text-sm text-gray-500">Total Medicines</p><p class="text-2xl font-bold" id="pharm-total">0</p></div></div>
+          <div class="mini-stat-card"><i class="fas fa-exclamation-triangle text-orange-500"></i><div><p class="text-sm text-gray-500">Low Stock</p><p class="text-2xl font-bold" id="pharm-low">0</p></div></div>
+          <div class="mini-stat-card"><i class="fas fa-clock text-red-500"></i><div><p class="text-sm text-gray-500">Expiring Soon</p><p class="text-2xl font-bold" id="pharm-expiry">0</p></div></div>
+        </div>
+
+        <div class="glass-card p-6">
+          <h3 class="section-title mb-4">Medicine Inventory</h3>
+          <div class="overflow-x-auto">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Medicine Name</th>
+                  <th>Category</th>
+                  <th>Stock</th>
+                  <th>Price</th>
+                  <th>Expiry Date</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="pharmacy-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== LABORATORY SECTION ========== -->
+      <section id="section-laboratory" class="section hidden">
+        <div class="section-header">
+          <div>
+            <h2 class="page-title"><i class="fas fa-flask text-hospital-blue"></i> Laboratory Management</h2>
+            <p class="page-subtitle">Test requests, results, and laboratory reports</p>
+          </div>
+          <button onclick="openModal('lab-modal')" class="btn-primary"><i class="fas fa-plus mr-2"></i>Request Test</button>
+        </div>
+
+        <div class="glass-card p-6">
+          <div class="overflow-x-auto">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Test ID</th>
+                  <th>Patient</th>
+                  <th>Test Type</th>
+                  <th>Doctor</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                  <th>Results</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="lab-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== BILLING SECTION ========== -->
+      <section id="section-billing" class="section hidden">
+        <div class="section-header">
+          <div>
+            <h2 class="page-title"><i class="fas fa-file-invoice-dollar text-hospital-green"></i> Billing System</h2>
+            <p class="page-subtitle">Patient bills, payments, and revenue reports</p>
+          </div>
+          <button onclick="openModal('bill-modal')" class="btn-primary"><i class="fas fa-plus mr-2"></i>Create Bill</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+          <div class="mini-stat-card"><i class="fas fa-file-invoice text-hospital-blue"></i><div><p class="text-sm text-gray-500">Total Bills</p><p class="text-2xl font-bold" id="bill-total">0</p></div></div>
+          <div class="mini-stat-card"><i class="fas fa-check-circle text-hospital-green"></i><div><p class="text-sm text-gray-500">Paid</p><p class="text-2xl font-bold" id="bill-paid">0</p></div></div>
+          <div class="mini-stat-card"><i class="fas fa-hourglass-half text-orange-500"></i><div><p class="text-sm text-gray-500">Pending</p><p class="text-2xl font-bold" id="bill-pending">0</p></div></div>
+        </div>
+
+        <div class="glass-card p-6">
+          <div class="overflow-x-auto">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Bill ID</th>
+                  <th>Patient</th>
+                  <th>Service</th>
+                  <th>Amount</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                  <th>Receipt</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="billing-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== AMBULANCE SECTION ========== -->
+      <section id="section-ambulance" class="section hidden">
+        <div class="section-header">
+          <div>
+            <h2 class="page-title"><i class="fas fa-ambulance text-red-500"></i> Ambulance Management</h2>
+            <p class="page-subtitle">Track ambulance requests and dispatch</p>
+          </div>
+          <button onclick="openModal('ambulance-modal')" class="btn-primary"><i class="fas fa-plus mr-2"></i>Request Ambulance</button>
+        </div>
+
+        <div class="glass-card p-6 mb-6 overflow-hidden">
+          <img src="https://images.unsplash.com/photo-1584438784894-089d6a62b8fa?w=1200&h=300&fit=crop" alt="Ambulance" class="w-full h-48 object-cover rounded-xl mb-4">
+        </div>
+
+        <div class="glass-card p-6">
+          <div class="overflow-x-auto">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Request ID</th>
+                  <th>Patient</th>
+                  <th>Location</th>
+                  <th>Time</th>
+                  <th>Priority</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="ambulance-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== EMERGENCY SECTION ========== -->
+      <section id="section-emergency" class="section hidden">
+        <div class="section-header">
+          <div>
+            <h2 class="page-title"><i class="fas fa-heart-pulse text-red-500"></i> Emergency Management</h2>
+            <p class="page-subtitle">Critical cases, ambulance requests, and urgent care</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+          <div class="emergency-stat bg-red-500/10 border-red-500/30"><i class="fas fa-heart-pulse text-red-500"></i><div><p class="text-sm">Critical Patients</p><p class="text-3xl font-bold text-red-500" id="em-critical">0</p></div></div>
+          <div class="emergency-stat bg-orange-500/10 border-orange-500/30"><i class="fas fa-exclamation-triangle text-orange-500"></i><div><p class="text-sm">Urgent Cases</p><p class="text-3xl font-bold text-orange-500" id="em-urgent">0</p></div></div>
+          <div class="emergency-stat bg-green-500/10 border-green-500/30"><i class="fas fa-ambulance text-green-500"></i><div><p class="text-sm">Ambulances Available</p><p class="text-3xl font-bold text-green-500" id="em-ambulance">0</p></div></div>
+          <div class="emergency-stat bg-blue-500/10 border-blue-500/30"><i class="fas fa-user-md text-blue-500"></i><div><p class="text-sm">Doctors On-Call</p><p class="text-3xl font-bold text-blue-500" id="em-doctors">0</p></div></div>
+        </div>
+
+        <div class="glass-card p-6">
+          <h3 class="section-title mb-4">Emergency Cases</h3>
+          <div class="overflow-x-auto">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Case ID</th>
+                  <th>Patient</th>
+                  <th>Symptoms</th>
+                  <th>Severity</th>
+                  <th>Doctor</th>
+                  <th>Time</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="emergency-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== REPORTS SECTION ========== -->
+      <section id="section-reports" class="section hidden">
+        <div class="section-header">
+          <div>
+            <h2 class="page-title"><i class="fas fa-chart-bar text-hospital-blue"></i> Reports</h2>
+            <p class="page-subtitle">Generate and view hospital reports</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+          <button onclick="generateReport('daily')" class="report-card"><i class="fas fa-sun text-yellow-500"></i><h4>Daily Report</h4><p>Today's summary</p></button>
+          <button onclick="generateReport('weekly')" class="report-card"><i class="fas fa-calendar-week text-hospital-blue"></i><h4>Weekly Report</h4><p>Last 7 days</p></button>
+          <button onclick="generateReport('monthly')" class="report-card"><i class="fas fa-calendar-alt text-hospital-green"></i><h4>Monthly Report</h4><p>This month</p></button>
+          <button onclick="generateReport('annual')" class="report-card"><i class="fas fa-chart-line text-purple-500"></i><h4>Annual Report</h4><p>Year overview</p></button>
+        </div>
+
+        <div id="report-output" class="glass-card p-6 hidden">
+          <div class="flex justify-between items-center mb-4">
+            <h3 class="section-title" id="report-title">Report</h3>
+            <button onclick="closeReport()" class="text-gray-500 hover:text-red-500"><i class="fas fa-times text-xl"></i></button>
+          </div>
+          <div id="report-content"></div>
+        </div>
+      </section>
+
+      <!-- ========== SETTINGS SECTION ========== -->
+      <section id="section-settings" class="section hidden">
+        <div class="section-header">
+          <div>
+            <h2 class="page-title"><i class="fas fa-cog text-gray-600"></i> Settings</h2>
+            <p class="page-subtitle">Configure hospital preferences and notifications</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="glass-card p-6">
+            <h3 class="section-title mb-4">Hospital Information</h3>
+            <form id="settings-form" class="space-y-4">
+              <div><label class="form-label">Hospital Name</label><input type="text" value="Hiiran Hospital" class="form-input"></div>
+              <div><label class="form-label">Location</label><input type="text" value="Beledweyne, Somalia" class="form-input"></div>
+              <div><label class="form-label">Phone</label><input type="tel" value="+252 XXXXXXXX" class="form-input"></div>
+              <div><label class="form-label">Email</label><input type="email" value="info@hiiranhospital.com" class="form-input"></div>
+              <button type="submit" class="btn-primary"><i class="fas fa-save mr-2"></i>Save Settings</button>
+            </form>
+          </div>
+          <div class="glass-card p-6">
+            <h3 class="section-title mb-4">Notification Preferences</h3>
+            <div class="space-y-4">
+              <label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" checked class="w-5 h-5 rounded text-hospital-blue"><span>Email notifications</span></label>
+              <label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" checked class="w-5 h-5 rounded text-hospital-blue"><span>Appointment reminders</span></label>
+              <label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" checked class="w-5 h-5 rounded text-hospital-blue"><span>Emergency alerts</span></label>
+              <label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" class="w-5 h-5 rounded text-hospital-blue"><span>Low stock alerts</span></label>
+              <label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" checked class="w-5 h-5 rounded text-hospital-blue"><span>Lab result notifications</span></label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== CONTACT SECTION ========== -->
+      <section id="section-contact" class="section hidden">
+        <div class="section-header">
+          <div>
+            <h2 class="page-title"><i class="fas fa-envelope text-hospital-blue"></i> Contact Us</h2>
+            <p class="page-subtitle">Get in touch with Hiiran Hospital</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <div class="glass-card p-6">
+            <h3 class="section-title mb-6">Hospital Information</h3>
+            <div class="space-y-4">
+              <div class="flex items-start gap-4"><i class="fas fa-hospital text-hospital-blue text-xl mt-1"></i><div><p class="font-semibold">Hospital Name</p><p class="text-gray-600 dark:text-gray-400">Hiiran Hospital</p></div></div>
+              <div class="flex items-start gap-4"><i class="fas fa-map-marker-alt text-hospital-green text-xl mt-1"></i><div><p class="font-semibold">Location</p><p class="text-gray-600 dark:text-gray-400">Beledweyne, Somalia</p></div></div>
+              <div class="flex items-start gap-4"><i class="fas fa-phone text-hospital-blue text-xl mt-1"></i><div><p class="font-semibold">Phone</p><p class="text-gray-600 dark:text-gray-400">+252 XXXXXXXX</p></div></div>
+              <div class="flex items-start gap-4"><i class="fas fa-envelope text-hospital-green text-xl mt-1"></i><div><p class="font-semibold">Email</p><p class="text-gray-600 dark:text-gray-400"><a href="mailto:info@hiiranhospital.com" class="hover:text-hospital-blue">info@hiiranhospital.com</a></p></div></div>
+            </div>
+            <img src="https://images.unsplash.com/photo-1586773866494-9b2525bfad1f?w=600&h=300&fit=crop" alt="Hospital" class="w-full h-48 object-cover rounded-xl mt-6">
+          </div>
+
+          <div class="glass-card p-6">
+            <h3 class="section-title mb-6">Send us a Message</h3>
+            <form id="contact-form" class="space-y-4">
+              <div><label class="form-label">Full Name</label><input type="text" name="name" required class="form-input" placeholder="Your name"></div>
+              <div><label class="form-label">Email</label><input type="email" name="email" required class="form-input" placeholder="your@email.com"></div>
+              <div><label class="form-label">Subject</label><input type="text" name="subject" required class="form-input" placeholder="How can we help?"></div>
+              <div><label class="form-label">Message</label><textarea name="message" required rows="4" class="form-input" placeholder="Your message..."></textarea></div>
+              <button type="submit" class="btn-primary w-full"><i class="fas fa-paper-plane mr-2"></i>Send Message</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Google Map -->
+        <div class="glass-card p-6 mt-8">
+          <h3 class="section-title mb-4"><i class="fas fa-map-marked-alt"></i> Our Location</h3>
+          <div class="rounded-xl overflow-hidden h-80 bg-gray-200 dark:bg-gray-700">
+            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3988.5!2d45.2036!3d4.7358!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zNMKwNDQnMDguOSJOIDQ1wrAxMicxMy4wIkU!5e0!3m2!1sen!2sso!4v1" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Hiiran Hospital Location - Beledweyne, Somalia"></iframe>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 mt-auto">
+      <div class="p-6 lg:p-8">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div>
+            <div class="flex items-center gap-2 mb-4">
+              <i class="fas fa-hospital text-2xl text-hospital-blue"></i>
+              <span class="font-bold text-lg">Hiiran Hospital</span>
+            </div>
+            <p class="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">Providing quality healthcare services to the community of Beledweyne and surrounding regions since 2010.</p>
+          </div>
+          <div>
+            <h4 class="font-semibold mb-4">Quick Links</h4>
+            <ul class="space-y-2 text-sm">
+              <li><a href="#" data-section="dashboard" class="footer-link">Dashboard</a></li>
+              <li><a href="#" data-section="patients" class="footer-link">Patients</a></li>
+              <li><a href="#" data-section="appointments" class="footer-link">Appointments</a></li>
+              <li><a href="#" data-section="contact" class="footer-link">Contact</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="font-semibold mb-4">Contact Info</h4>
+            <ul class="space-y-2 text-sm text-gray-600 dark:text-gray-400">
+              <li><i class="fas fa-map-marker-alt mr-2 text-hospital-blue"></i>Beledweyne, Somalia</li>
+              <li><i class="fas fa-phone mr-2 text-hospital-green"></i>+252 XXXXXXXX</li>
+              <li><i class="fas fa-envelope mr-2 text-hospital-blue"></i>info@hiiranhospital.com</li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="font-semibold mb-4">Follow Us</h4>
+            <div class="flex gap-3">
+              <a href="#" class="social-icon" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+              <a href="#" class="social-icon" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+              <a href="#" class="social-icon" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+              <a href="#" class="social-icon" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+            </div>
+          </div>
+        </div>
+        <hr class="my-6 dark:border-gray-700">
+        <p class="text-center text-sm text-gray-500 dark:text-gray-400">&copy; 2026 Hiiran Hospital Management System. All rights reserved.</p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ========== MODALS ========== -->
+
+  <!-- Patient Modal -->
+  <div id="patient-modal" class="modal hidden">
+    <div class="modal-backdrop" onclick="closeModal('patient-modal')"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="patient-modal-title"><i class="fas fa-user-injured text-hospital-blue"></i> Add Patient</h3>
+        <button onclick="closeModal('patient-modal')" class="modal-close"><i class="fas fa-times"></i></button>
+      </div>
+      <form id="patient-form" class="modal-body space-y-4">
+        <input type="hidden" id="patient-edit-id">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div><label class="form-label">Patient ID</label><input type="text" id="patient-id" required class="form-input" placeholder="P001"></div>
+          <div><label class="form-label">Full Name</label><input type="text" id="patient-name" required class="form-input"></div>
+          <div><label class="form-label">Gender</label><select id="patient-gender" required class="form-select"><option value="">Select</option><option value="Male">Male</option><option value="Female">Female</option></select></div>
+          <div><label class="form-label">Age</label><input type="number" id="patient-age" required min="0" max="150" class="form-input"></div>
+          <div><label class="form-label">Phone</label><input type="tel" id="patient-phone" required class="form-input"></div>
+          <div><label class="form-label">Doctor Assigned</label><input type="text" id="patient-doctor" required class="form-input"></div>
+        </div>
+        <div><label class="form-label">Address</label><input type="text" id="patient-address" required class="form-input"></div>
+        <div><label class="form-label">Disease / Condition</label><input type="text" id="patient-disease" required class="form-input"></div>
+        <div class="flex gap-3 pt-2">
+          <button type="submit" class="btn-primary flex-1">Save Patient</button>
+          <button type="button" onclick="closeModal('patient-modal')" class="btn-outline flex-1">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Doctor Modal -->
+  <div id="doctor-modal" class="modal hidden">
+    <div class="modal-backdrop" onclick="closeModal('doctor-modal')"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="doctor-modal-title"><i class="fas fa-user-md text-hospital-blue"></i> Add Doctor</h3>
+        <button onclick="closeModal('doctor-modal')" class="modal-close"><i class="fas fa-times"></i></button>
+      </div>
+      <form id="doctor-form" class="modal-body space-y-4">
+        <input type="hidden" id="doctor-edit-id">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div><label class="form-label">Doctor ID</label><input type="text" id="doctor-id" required class="form-input"></div>
+          <div><label class="form-label">Full Name</label><input type="text" id="doctor-name" required class="form-input"></div>
+          <div><label class="form-label">Specialization</label><input type="text" id="doctor-spec" required class="form-input"></div>
+          <div><label class="form-label">Experience (years)</label><input type="number" id="doctor-exp" required min="0" class="form-input"></div>
+          <div><label class="form-label">Contact</label><input type="tel" id="doctor-contact" required class="form-input"></div>
+          <div><label class="form-label">Availability</label><select id="doctor-availability" required class="form-select"><option value="Available">Available</option><option value="Busy">Busy</option><option value="Off Duty">Off Duty</option></select></div>
+        </div>
+        <div><label class="form-label">Photo URL</label><input type="url" id="doctor-photo" class="form-input" placeholder="https://..."></div>
+        <div class="flex gap-3 pt-2">
+          <button type="submit" class="btn-primary flex-1">Save Doctor</button>
+          <button type="button" onclick="closeModal('doctor-modal')" class="btn-outline flex-1">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Nurse Modal -->
+  <div id="nurse-modal" class="modal hidden">
+    <div class="modal-backdrop" onclick="closeModal('nurse-modal')"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3><i class="fas fa-user-nurse text-hospital-green"></i> Add Nurse</h3>
+        <button onclick="closeModal('nurse-modal')" class="modal-close"><i class="fas fa-times"></i></button>
+      </div>
+      <form id="nurse-form" class="modal-body space-y-4">
+        <input type="hidden" id="nurse-edit-id">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div><label class="form-label">Nurse ID</label><input type="text" id="nurse-id" required class="form-input"></div>
+          <div><label class="form-label">Full Name</label><input type="text" id="nurse-name" required class="form-input"></div>
+          <div><label class="form-label">Department</label><input type="text" id="nurse-dept" required class="form-input"></div>
+          <div><label class="form-label">Experience (years)</label><input type="number" id="nurse-exp" required min="0" class="form-input"></div>
+          <div><label class="form-label">Contact</label><input type="tel" id="nurse-contact" required class="form-input"></div>
+        </div>
+        <div class="flex gap-3 pt-2">
+          <button type="submit" class="btn-primary flex-1">Save Nurse</button>
+          <button type="button" onclick="closeModal('nurse-modal')" class="btn-outline flex-1">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Appointment Modal -->
+  <div id="appointment-modal" class="modal hidden">
+    <div class="modal-backdrop" onclick="closeModal('appointment-modal')"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3><i class="fas fa-calendar-plus text-hospital-blue"></i> Book Appointment</h3>
+        <button onclick="closeModal('appointment-modal')" class="modal-close"><i class="fas fa-times"></i></button>
+      </div>
+      <form id="appointment-form" class="modal-body space-y-4">
+        <input type="hidden" id="appointment-edit-id">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div><label class="form-label">Patient Name</label><input type="text" id="appt-patient" required class="form-input"></div>
+          <div><label class="form-label">Doctor</label><input type="text" id="appt-doctor" required class="form-input"></div>
+          <div><label class="form-label">Date</label><input type="date" id="appt-date" required class="form-input"></div>
+          <div><label class="form-label">Time</label><input type="time" id="appt-time" required class="form-input"></div>
+          <div><label class="form-label">Department</label><input type="text" id="appt-dept" required class="form-input"></div>
+          <div><label class="form-label">Status</label><select id="appt-status" required class="form-select"><option value="Pending">Pending</option><option value="Approved">Approved</option><option value="Completed">Completed</option><option value="Cancelled">Cancelled</option></select></div>
+        </div>
+        <div class="flex gap-3 pt-2">
+          <button type="submit" class="btn-primary flex-1">Book Appointment</button>
+          <button type="button" onclick="closeModal('appointment-modal')" class="btn-outline flex-1">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Medicine Modal -->
+  <div id="medicine-modal" class="modal hidden">
+    <div class="modal-backdrop" onclick="closeModal('medicine-modal')"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3><i class="fas fa-pills text-hospital-green"></i> Add Medicine</h3>
+        <button onclick="closeModal('medicine-modal')" class="modal-close"><i class="fas fa-times"></i></button>
+      </div>
+      <form id="medicine-form" class="modal-body space-y-4">
+        <input type="hidden" id="medicine-edit-id">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div><label class="form-label">Medicine ID</label><input type="text" id="med-id" required class="form-input"></div>
+          <div><label class="form-label">Name</label><input type="text" id="med-name" required class="form-input"></div>
+          <div><label class="form-label">Category</label><input type="text" id="med-category" required class="form-input"></div>
+          <div><label class="form-label">Stock</label><input type="number" id="med-stock" required min="0" class="form-input"></div>
+          <div><label class="form-label">Price ($)</label><input type="number" id="med-price" required min="0" step="0.01" class="form-input"></div>
+          <div><label class="form-label">Expiry Date</label><input type="date" id="med-expiry" required class="form-input"></div>
+        </div>
+        <div class="flex gap-3 pt-2">
+          <button type="submit" class="btn-primary flex-1">Save Medicine</button>
+          <button type="button" onclick="closeModal('medicine-modal')" class="btn-outline flex-1">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Lab Modal -->
+  <div id="lab-modal" class="modal hidden">
+    <div class="modal-backdrop" onclick="closeModal('lab-modal')"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3><i class="fas fa-flask text-hospital-blue"></i> Request Lab Test</h3>
+        <button onclick="closeModal('lab-modal')" class="modal-close"><i class="fas fa-times"></i></button>
+      </div>
+      <form id="lab-form" class="modal-body space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div><label class="form-label">Patient Name</label><input type="text" id="lab-patient" required class="form-input"></div>
+          <div><label class="form-label">Test Type</label><select id="lab-type" required class="form-select"><option value="Blood Test">Blood Test</option><option value="X-Ray">X-Ray</option><option value="MRI">MRI</option><option value="Urine Test">Urine Test</option><option value="ECG">ECG</option></select></div>
+          <div><label class="form-label">Doctor</label><input type="text" id="lab-doctor" required class="form-input"></div>
+          <div><label class="form-label">Date</label><input type="date" id="lab-date" required class="form-input"></div>
+        </div>
+        <div class="flex gap-3 pt-2">
+          <button type="submit" class="btn-primary flex-1">Submit Request</button>
+          <button type="button" onclick="closeModal('lab-modal')" class="btn-outline flex-1">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Bill Modal -->
+  <div id="bill-modal" class="modal hidden">
+    <div class="modal-backdrop" onclick="closeModal('bill-modal')"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3><i class="fas fa-file-invoice-dollar text-hospital-green"></i> Create Bill</h3>
+        <button onclick="closeModal('bill-modal')" class="modal-close"><i class="fas fa-times"></i></button>
+      </div>
+      <form id="bill-form" class="modal-body space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div><label class="form-label">Patient Name</label><input type="text" id="bill-patient" required class="form-input"></div>
+          <div><label class="form-label">Service</label><input type="text" id="bill-service" required class="form-input"></div>
+          <div><label class="form-label">Amount ($)</label><input type="number" id="bill-amount" required min="0" step="0.01" class="form-input"></div>
+          <div><label class="form-label">Date</label><input type="date" id="bill-date" required class="form-input"></div>
+          <div><label class="form-label">Status</label><select id="bill-status" required class="form-select"><option value="Pending">Pending</option><option value="Paid">Paid</option></select></div>
+        </div>
+        <div class="flex gap-3 pt-2">
+          <button type="submit" class="btn-primary flex-1">Create Bill</button>
+          <button type="button" onclick="closeModal('bill-modal')" class="btn-outline flex-1">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Ambulance Modal -->
+  <div id="ambulance-modal" class="modal hidden">
+    <div class="modal-backdrop" onclick="closeModal('ambulance-modal')"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3><i class="fas fa-ambulance text-red-500"></i> Request Ambulance</h3>
+        <button onclick="closeModal('ambulance-modal')" class="modal-close"><i class="fas fa-times"></i></button>
+      </div>
+      <form id="ambulance-form" class="modal-body space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div><label class="form-label">Patient Name</label><input type="text" id="amb-patient" required class="form-input"></div>
+          <div><label class="form-label">Location</label><input type="text" id="amb-location" required class="form-input"></div>
+          <div><label class="form-label">Priority</label><select id="amb-priority" required class="form-select"><option value="High">High</option><option value="Medium">Medium</option><option value="Low">Low</option></select></div>
+        </div>
+        <div class="flex gap-3 pt-2">
+          <button type="submit" class="btn-primary flex-1">Request Ambulance</button>
+          <button type="button" onclick="closeModal('ambulance-modal')" class="btn-outline flex-1">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Patient Profile Modal -->
+  <div id="profile-modal" class="modal hidden">
+    <div class="modal-backdrop" onclick="closeModal('profile-modal')"></div>
+    <div class="modal-content max-w-lg">
+      <div class="modal-header">
+        <h3><i class="fas fa-id-card text-hospital-blue"></i> Patient Profile</h3>
+        <button onclick="closeModal('profile-modal')" class="modal-close"><i class="fas fa-times"></i></button>
+      </div>
+      <div id="profile-content" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Main Script -->
+  <script src="script.js"></script>
+</body>
+</html>
